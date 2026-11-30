@@ -1,5 +1,6 @@
 import { clerkClient } from '@clerk/nextjs/server'
 import { getProfileId, resolveClerkId } from '@/lib/clerk/resolve-id'
+import { buildSignInUrl } from '@/lib/clerk/sign-in-link'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { notifyUserWelcome } from '@/lib/email'
 import { NextResponse } from 'next/server'
@@ -67,7 +68,7 @@ export async function POST(request: Request) {
       userId: clerkId,
       expiresInSeconds: 60 * 60 * 24 * 7, // 7 days
     })
-    const signInUrl = `${PORTAL_URL}/sign-in?__clerk_ticket=${token.token}`
+    const signInUrl = buildSignInUrl(PORTAL_URL, token.token)
     await notifyUserWelcome({
       email,
       name: profile.name,

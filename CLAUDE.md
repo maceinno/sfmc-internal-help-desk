@@ -511,3 +511,23 @@ minus author), 1,728 with a delivered "Re: [T-…]" event within 30 min.
 - Unapplied until published — not measured as applied. No retention: about
   10k rows/month at current volume (inferred from the 10,189 delivered in the
   30 days to 2026-11-02).
+
+### Admin "Copy sign-in link" — getting someone in without email (2026-11-30)
+
+Client decision ("Yes let's build it"), after kpark@sfmc.com's mail was
+rejected by SFMC's inbound gateway (Proofpoint, per the client) with
+`550 5.7.1 ... User email address is marked as invalid` — read by Jerry from
+`email_events.payload` for the 15:52Z and 16:18Z bounces. Login codes and
+invites both depend on email, so neither could reach her.
+
+- Admin → Users, key icon on each active user → dialog → "Create link".
+  `POST /api/users/sign-in-link` (admin-only) mints a Clerk sign-in token
+  (single-use, 24 h, `COPIED_LINK_TTL_SECONDS`) and RETURNS the URL; nothing
+  is emailed. Every mint is `console.info`-logged with admin and target.
+- The link uses the host the admin is on (`requestOrigin`), not
+  `NEXT_PUBLIC_APP_URL`, because that env points at the live site in the
+  sandbox/preview too while the token is minted on the instance serving the
+  request. `buildSignInUrl` in `lib/clerk/sign-in-link.ts` is the one URL
+  builder; resend-invite uses it, create/import still inline theirs.
+- NOT measured: that a ticket link signs a code-only live user straight in
+  (Clerk's documented behaviour; unconfirmed on support.sfmc.com).

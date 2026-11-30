@@ -14,6 +14,7 @@ import {
   UserCheck,
   ChevronLeft,
   ChevronRight,
+  KeyRound,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { createClerkSupabaseClient } from '@/lib/supabase/client'
@@ -53,6 +54,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { SignInLinkDialog } from '@/components/admin/sign-in-link-dialog'
 
 // ── Constants ──────────────────────────────────────────────────
 
@@ -295,6 +297,8 @@ export default function UsersPage() {
   // The user pending a deactivate/reactivate confirmation. We use an inline
   // Dialog (not window.confirm) per the org no-browser-popups rule.
   const [confirmUser, setConfirmUser] = useState<User | null>(null)
+  // The user an admin is creating a copy-and-send sign-in link for.
+  const [linkUser, setLinkUser] = useState<User | null>(null)
 
   const deactivateMutation = useMutation({
     mutationFn: async ({ userId, active }: { userId: string; active: boolean }) => {
@@ -612,6 +616,17 @@ export default function UsersPage() {
                         >
                           <Pencil className="w-3.5 h-3.5" />
                         </Button>
+                        {u.is_active !== false && (
+                          <Button
+                            variant="ghost"
+                            size="icon-sm"
+                            title="Copy sign-in link"
+                            aria-label={`Copy sign-in link for ${u.name}`}
+                            onClick={() => setLinkUser(u)}
+                          >
+                            <KeyRound className="w-3.5 h-3.5" />
+                          </Button>
+                        )}
                         <Button
                           variant="ghost"
                           size="icon-sm"
@@ -676,6 +691,8 @@ export default function UsersPage() {
           )}
         </CardContent>
       </Card>
+
+      <SignInLinkDialog user={linkUser} onClose={() => setLinkUser(null)} />
 
       {/* Deactivate / reactivate confirmation (inline Dialog — no window.confirm) */}
       <Dialog
